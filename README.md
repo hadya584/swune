@@ -6,7 +6,7 @@
 
 A swipe-based music discovery app. Listen to 30-second previews, like or skip, and get recommendations that adapt to your taste with every swipe.
 
-**[Try it live →](https://YOUR-URL.vercel.app)**
+**[Try it live →](https://swune.vercel.app)**
 
 ![Next.js](https://img.shields.io/badge/Next.js-000000?logo=nextdotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
