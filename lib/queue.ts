@@ -1,5 +1,5 @@
 import { Song, Artist } from "./types";
-import { findArtist, getArtistSongs, getRelatedArtists } from "./deezer";
+import { findArtist, getArtistSongs } from "./deezer";
 import { shuffle } from "./shuffle";
 import { getSimilarArtists } from "./related";
 
@@ -16,10 +16,15 @@ export async function buildQueue(seedName: string, style: DiscoveryStyle): Promi
     const seed = await findArtist(seedName);
     if (!seed) return [];
     const mix = MIX[style];
+    //gets the seed artist's songs and their similar artists at the same time instead of one after the other
+    const [topSongs, similar] = await Promise.all([
+        getArtistSongs(seed.id),
+        getSimilarArtists(seed.id, seed.name, 15),
+    ]);
     //a few of the seed artist's own songs, shuffled so it's not always their biggest hit first
-    const seedSongs = shuffle(await getArtistSongs(seed.id)).slice(0, mix.seedSongs);
+    const seedSongs = shuffle(topSongs).slice(0, mix.seedSongs);
     //similar artists picked at random from a bigger list so it changes every time
-    const related = shuffle(await getSimilarArtists(seed.id, seed.name, 15));
+    const related = shuffle(similar);
     let picked: Artist[] = related.slice(0, mix.relatedArtists);
     //surprise mode also jumps one step further, to artists similar to the similar ones
     if (mix.secondHop > 0 && picked.length > 0) {

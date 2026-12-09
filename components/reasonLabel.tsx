@@ -11,6 +11,13 @@ export default function ReasonLabel({ reason }: { reason: Reason }) {
       </p>
     );
   }
+  if (reason.kind === "popular") {
+    return (
+      <p className={label}>
+        <span className="text-accent">Popular</span> right now
+      </p>
+    );
+  }
   if (reason.kind === "radio") {
     return (
       <p className={label}>

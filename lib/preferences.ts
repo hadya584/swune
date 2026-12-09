@@ -23,12 +23,15 @@ export async function getPreferences(userId: string): Promise<Preferences | null
 }
 //creates their preferences the first time, updates them after that
 export async function savePreferences(userId: string, prefs: Preferences) {
-  const { error } = await supabase.from("preferences").upsert({
+  const save = supabase.from("preferences").upsert({
     user_id: userId,
     genres: prefs.genres,
     favorite_artists: prefs.favoriteArtists,
     discovery_style: prefs.discoveryStyle,
     updated_at: new Date().toISOString(),
   });
+  //gives up after 10 seconds so the button can never get stuck on saving
+  const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error("saving timed out")), 10000));
+  const { error } = await Promise.race([save, timeout]);
   if (error) throw error;
 }

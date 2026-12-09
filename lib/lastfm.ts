@@ -14,7 +14,8 @@ export async function getSimilarArtistNames(artistName: string, limit = 10): Pro
     //fixes small typos in the artist name
     autocorrect: "1",
   });
-  const res = await fetch(`${LASTFM_API}?${params}`);
+  //similar artists don't change often, so the server remembers the answer for a day
+  const res = await fetch(`${LASTFM_API}?${params}`, { next: { revalidate: 86400 } });
   if (!res.ok) {
     throw new Error(`Last.fm failed with status ${res.status}`);
   }

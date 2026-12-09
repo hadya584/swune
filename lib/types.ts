@@ -2,7 +2,8 @@
 export type Reason =
   | { kind: "favorite"; artist: string }
   | { kind: "liked"; artist: string; title: string }
-  | { kind: "radio"; artist: string };
+  | { kind: "radio"; artist: string }
+  | { kind: "popular" };
 
 export type Song = {
   id: number;

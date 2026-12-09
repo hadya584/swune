@@ -50,12 +50,17 @@ function loadGuestLiked(): Song[] {
 function saveGuestLiked(songs: Song[]) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(songs));
 }
+//wipes the guest likes, used when someone logs out
+export function clearGuestLiked() {
+  localStorage.removeItem(STORAGE_KEY);
+}
 //gets liked songs from the account if logged in, otherwise from the browser
 export async function getLiked(userId: string | null): Promise<Song[]> {
   if (!userId) return loadGuestLiked();
   const { data, error } = await supabase
     .from("liked_songs")
     .select("*")
+    .eq("user_id", userId)
     .order("liked_at", { ascending: true });
   if (error) throw error;
   return data.map(rowToSong);
@@ -88,7 +93,7 @@ export async function removeLike(userId: string | null, songId: number) {
     .eq("song_id", songId);
   if (error) throw error;
 }
-//after logging in this moves anything they liked as a guest into their account
+//after signing up this moves anything they liked as a guest into their new account
 export async function moveGuestLikesToAccount(userId: string) {
   const guestLikes = loadGuestLiked();
   if (guestLikes.length === 0) return;

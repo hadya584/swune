@@ -11,10 +11,14 @@ function loadGuestSkips(): number[] {
     return [];
   }
 }
+//wipes the guest skips, used when someone logs out
+export function clearGuestSkips() {
+  localStorage.removeItem(STORAGE_KEY);
+}
 //gets the ids of every song they've skipped
 export async function getSkippedIds(userId: string | null): Promise<number[]> {
   if (!userId) return loadGuestSkips();
-  const { data, error } = await supabase.from("skipped_songs").select("song_id");
+  const { data, error } = await supabase.from("skipped_songs").select("song_id").eq("user_id", userId);
   if (error) throw error;
   return data.map((row) => row.song_id);
 }

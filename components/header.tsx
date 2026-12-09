@@ -3,7 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useUser } from "@/lib/useUser";
-import { supabase } from "@/lib/supabase";
+import { logOut } from "@/lib/session";
 import { SearchIcon } from "./icons";
 import { useArtistSearch } from "@/lib/useArtistSearch";
 import ArtistResults from "./artistResults";
@@ -79,7 +79,7 @@ function handleSearch(e: React.FormEvent) {
         )}
         {user && (
           <button
-            onClick={() => supabase.auth.signOut()}
+            onClick={logOut}
             className={`uppercase hover:text-cream ${hideWhileSearching}`}
           >
             Log out
