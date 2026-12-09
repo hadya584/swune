@@ -377,25 +377,23 @@ export default function Home() {
         )}
         {!loading && !error && currentSong && (
           <>
-            {/*why this song is here, plus a way back from radio mode*/}
-            <div className="flex max-w-full items-center gap-3 px-4">
-              <ReasonLabel
-                reason={currentSong.because ?? { kind: mode === "radio" ? "radio" : "favorite", artist: query }}
-              />
-              {/*a way back from an artist's radio to their mix, or popular songs for people without favorites*/}
-              {mode === "radio" && (
-                <button
-                  onClick={handleBackToMix}
-                  className="shrink-0 font-mono text-[10px] uppercase tracking-[0.3em] text-muted underline underline-offset-4 hover:text-cream"
-                >
-                  {favorites.length > 0 ? "Back to your mix" : "Back to popular"}
-                </button>
-              )}
-            </div>
-            {/*album in the middle with related artists on the right, or underneath on smaller screens*/}
-              <div className="flex w-full flex-col items-center gap-[1.6vh] lg:w-auto lg:flex-row lg:gap-7">
-              {/*empty space the same width as the artists so the album stays centered*/}
-              <div className="hidden w-40 lg:block" />
+            {/*the album with its reason line on top, related artists sit beside it on wide screens and under it on smaller ones*/}
+            <div className="relative flex w-full flex-col items-center gap-[1.6vh] lg:w-[calc(var(--cover)+150px)]">
+              {/*why this song is here, plus a way back from radio mode*/}
+              <div className="flex max-w-full items-center gap-3 px-4">
+                <ReasonLabel
+                  reason={currentSong.because ?? { kind: mode === "radio" ? "radio" : "favorite", artist: query }}
+                />
+                {/*a way back from an artist's radio to their mix, or popular songs for people without favorites*/}
+                {mode === "radio" && (
+                  <button
+                    onClick={handleBackToMix}
+                    className="shrink-0 font-mono text-[10px] uppercase tracking-[0.3em] text-muted underline underline-offset-4 hover:text-cream"
+                  >
+                    {favorites.length > 0 ? "Back to your mix" : "Back to popular"}
+                  </button>
+                )}
+              </div>
               <AlbumStage song={currentSong} direction={direction} onSwipe={handleSwipe} />
               <RelatedArtists artists={related} onPick={handlePickArtist} />
             </div>
