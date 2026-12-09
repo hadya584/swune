@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Artist } from "@/lib/types";
 import { useUser } from "@/lib/useUser";
 import { getPreferences, savePreferences } from "@/lib/preferences";
+import { clearSavedQueue } from "@/lib/savedQueue";
 import { labelClass, primaryButtonClass } from "@/lib/styles";
 import Header from "@/components/header";
 import ArtistPicker from "@/components/artistPicker";
@@ -28,10 +29,11 @@ export default function OnboardingPage() {
   const [discoveryStyle, setDiscoveryStyle] = useState<"close" | "surprise">("close");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  //fills in their old answers if they're coming back to edit
+  const userId = user?.id;
+  //fills in their old answers if they're coming back to edit, only once per account
   useEffect(() => {
-    if (!user) return;
-    getPreferences(user.id)
+    if (!userId) return;
+    getPreferences(userId)
       .then((prefs) => {
         if (!prefs) return;
         setGenres(prefs.genres);
@@ -40,7 +42,7 @@ export default function OnboardingPage() {
         setDiscoveryStyle(prefs.discoveryStyle);
       })
       .catch((err) => console.error(err));
-  }, [user]);
+  }, [userId]);
   function toggleGenre(genre: string) {
     if (genres.includes(genre)) {
       setGenres(genres.filter((g) => g !== genre));
@@ -63,7 +65,9 @@ export default function OnboardingPage() {
         favoriteArtists: artists.map((a) => a.name),
         discoveryStyle,
       });
-      router.push("/");
+      //forgets the old queue so discover starts from the new preferences
+      await clearSavedQueue(user.id).catch((err) => console.error(err));
+      router.replace("/");
     } catch (err) {
       console.error(err);
       setError("Couldn't save your preferences, try again");

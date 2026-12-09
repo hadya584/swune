@@ -58,3 +58,22 @@ create policy "read own skips" on skipped_songs
   for select to authenticated using ((select auth.uid()) = user_id);
 create policy "add own skips" on skipped_songs
   for insert to authenticated with check ((select auth.uid()) = user_id);
+-- where each user left off on discover, so it picks back up on any device
+create table discover_queue (
+  user_id uuid primary key default auth.uid() references auth.users(id) on delete cascade,
+  songs jsonb not null default '[]',
+  mode text not null default 'mix' check (mode in ('mix', 'radio')),
+  query text not null default '',
+  updated_at timestamptz not null default now()
+);
+
+alter table discover_queue enable row level security;
+
+create policy "read own queue" on discover_queue
+  for select to authenticated using ((select auth.uid()) = user_id);
+create policy "add own queue" on discover_queue
+  for insert to authenticated with check ((select auth.uid()) = user_id);
+create policy "update own queue" on discover_queue
+  for update to authenticated using ((select auth.uid()) = user_id);
+create policy "remove own queue" on discover_queue
+  for delete to authenticated using ((select auth.uid()) = user_id);

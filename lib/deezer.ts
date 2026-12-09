@@ -2,6 +2,8 @@ import { Song, Artist } from "./types";
 
 
 const DEEZER_API = "https://api.deezer.com";
+//artist info barely changes, so the server remembers it for a day instead of asking deezer every time
+const CACHE_A_DAY = { next: { revalidate: 86400 } };
 type DeezerTrack = {
     id: number;
     title: string;
@@ -47,7 +49,7 @@ type DeezerArtist = {
   };
   //gets artists similar to this one for the "if you like this" circles
   export async function getRelatedArtists(artistId: number, limit = 3): Promise<Artist[]> {
-    const res = await fetch(`${DEEZER_API}/artist/${artistId}/related?limit=${limit}`);
+    const res = await fetch(`${DEEZER_API}/artist/${artistId}/related?limit=${limit}`, CACHE_A_DAY);
     if (!res.ok) {
       throw new Error(`Deezer related artists failed with status ${res.status}`);
     }
@@ -65,7 +67,7 @@ function toArtist(artist: DeezerArtist): Artist {
 //searches deezer for artists by name, most popular first
 export async function searchArtists(query: string, limit = 6): Promise<Artist[]> {
     //asks for extra results so the most popular match is included even if deezer ranks it low
-    const res = await fetch(`${DEEZER_API}/search/artist?q=${encodeURIComponent(query)}&limit=25`);
+    const res = await fetch(`${DEEZER_API}/search/artist?q=${encodeURIComponent(query)}&limit=25`, CACHE_A_DAY);
     if (!res.ok) {
       throw new Error(`Deezer artist search failed with status ${res.status}`);
     }
@@ -97,4 +99,27 @@ export async function getArtistSongs(artistId: number, limit = 50): Promise<Song
     const tracks: DeezerTrack[] = json.data ?? [];
     //drops songs where they're only featured, like a dj track with them singing on it
     return tracks.filter((track) => track.preview && track.artist.id === artistId).map(toSong);
+}
+//the most popular songs on deezer right now, for people we don't know anything about yet
+export async function getChartSongs(limit = 50): Promise<Song[]> {
+    const res = await fetch(`${DEEZER_API}/chart/0/tracks?limit=${limit}`);
+    if (!res.ok) {
+      throw new Error(`Deezer chart failed with status ${res.status}`);
+    }
+    const json = await res.json();
+    if (json.error) {
+      throw new Error(`Deezer error: ${json.error.message}`);
+    }
+    const tracks: DeezerTrack[] = json.data ?? [];
+    return tracks.filter((track) => track.preview).map(toSong);
+}
+//gets one song again, used when a saved song's preview link has expired
+export async function getTrack(trackId: number): Promise<Song | null> {
+    const res = await fetch(`${DEEZER_API}/track/${trackId}`);
+    if (!res.ok) {
+      throw new Error(`Deezer track failed with status ${res.status}`);
+    }
+    const json = await res.json();
+    if (json.error || !json.preview) return null;
+    return toSong(json);
 }
